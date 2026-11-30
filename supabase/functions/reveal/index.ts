@@ -16,7 +16,8 @@ Deno.serve(async(req)=>{
    supabase.from("draws").select("title,budget,currency,draw_date,message").eq("id",giver.draw_id).single()
   ]);
   if(recipientErr||drawErr||!recipient||!draw)return json({error:"Assignment unavailable."},404,headers);
+  const {data:wishlist}=await supabase.from("participant_wishlists").select("items").eq("participant_id",giver.recipient_id).maybeSingle();
   await supabase.from("draw_participants").update({revealed_at:new Date().toISOString()}).eq("reveal_token_hash",await sha(token));
-  return json({giver:giver.display_name,recipient:recipient.display_name,event:draw},200,headers);
+  return json({giver:giver.display_name,recipient:recipient.display_name,event:draw,wishlist:wishlist?.items||null},200,headers);
  }catch(e){console.error(e);return json({error:"Could not load this reveal."},500,headers);}
 });
