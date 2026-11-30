@@ -116,6 +116,31 @@ h1{max-width:660px}
 .private-link-input:focus{outline:2px solid rgba(24,78,54,.35);outline-offset:1px}
 .linkrow{min-width:0}.linkrow>div:first-child{min-width:0}
 @media(max-width:600px){.private-link-input{font-size:10px}.linkrow{gap:10px}.link-actions{flex-wrap:wrap}}
+
+/* Mobile reveal refinement: keep the secret card compact and balanced */
+.reveal-shell{max-width:540px;margin:28px auto 36px;padding:0 18px}
+.reveal-card{padding:26px 22px 24px;border-radius:24px}
+.reveal-gift{width:92px;height:92px;margin:10px auto 14px}
+.reveal-gift svg{display:block;width:48px;height:48px;max-width:48px;max-height:48px;flex:0 0 48px;stroke:currentColor}
+.reveal-card h1{font-size:clamp(28px,5vw,36px);line-height:1.12;letter-spacing:-1.2px;margin:10px 0}
+.reveal-card .recipient{font-size:clamp(25px,5vw,32px);margin:12px 0 18px;line-height:1.15}
+.reveal-card .notice{padding:14px 16px;gap:10px;text-align:left}
+.reveal-card .notice svg{width:24px;height:24px;flex:0 0 24px}
+.reveal-card>p{font-size:15px;line-height:1.5;margin:12px 0}
+.reveal-card>button{margin-top:12px}
+@media(max-width:600px){
+ .reveal-shell{width:100%;max-width:500px;margin:14px auto 24px;padding:0 12px}
+ .reveal-card{padding:23px 17px 21px;border-radius:22px}
+ .reveal-gift{width:76px;height:76px;margin:8px auto 12px}
+ .reveal-gift svg{width:42px;height:42px;max-width:42px;max-height:42px;flex-basis:42px}
+ .reveal-card h1{font-size:30px;line-height:1.12;letter-spacing:-1px;margin:8px 0}
+ .reveal-card .panel-desc{font-size:14px;line-height:1.5}
+ .reveal-card .recipient{font-size:27px;margin:11px 0 16px}
+ .reveal-card .notice{padding:13px 14px;font-size:13px;line-height:1.5}
+ .reveal-card>p{font-size:14px;line-height:1.45;margin:10px 0}
+ .reveal-card>button{width:100%;min-height:48px;padding:12px 14px;margin-top:10px}
+}
+@media(max-width:380px){.reveal-card{padding:20px 14px}.reveal-card h1{font-size:27px}.reveal-card .recipient{font-size:25px}}
 </style>
 </head>
 <body>
