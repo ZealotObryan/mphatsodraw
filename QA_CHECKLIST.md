@@ -13,7 +13,7 @@
 - [x] Assignment solver compared against brute-force matching for every undirected exclusion graph with 3, 4 and 5 participants (8 + 64 + 1,024 graphs; zero mismatches).
 - [x] Additional randomized assignment checks at 3, 4, 5, 10, 50 and 120 participants.
 - [x] Exclusion remapping verified when participant order changes.
-- [ ] Live HTTP/browser acceptance testing remains outstanding.
+- [x] Added Vercel Web Analytics script to the static frontend.\n- [x] Frontend script syntax validated after the UI resilience changes.\n- [x] Core button and form labels now render as static HTML, not only via JavaScript.\n- [x] Feature-icon placeholders have visible CSS fallbacks if enhancement scripts fail.\n- [x] Draw creation now inserts reveal participants and private wishlist tokens in one database transaction.\n- [x] Reveal endpoint checks expiry and returns an error if reveal tracking cannot be persisted.\n- [ ] Live HTTP/browser acceptance testing remains outstanding.
 
 ## Phase 2 — User experience
 
