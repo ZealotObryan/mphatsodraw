@@ -13,11 +13,13 @@ Deno.serve(async(req)=>{
   if(error||!giver)return json({error:"This reveal link is invalid or has expired."},404,headers);
   const [{data:recipient,error:recipientErr},{data:draw,error:drawErr}]=await Promise.all([
    supabase.from("draw_participants").select("display_name").eq("id",giver.recipient_id).eq("draw_id",giver.draw_id).single(),
-   supabase.from("draws").select("title,budget,currency,draw_date,message").eq("id",giver.draw_id).single()
+   supabase.from("draws").select("title,budget,currency,draw_date,message,expires_at").eq("id",giver.draw_id).single()
   ]);
   if(recipientErr||drawErr||!recipient||!draw)return json({error:"Assignment unavailable."},404,headers);
+  if(draw.expires_at&&new Date(draw.expires_at).getTime()<=Date.now())return json({error:"This draw has expired."},410,headers);
   const {data:wishlist}=await supabase.from("participant_wishlists").select("items").eq("participant_id",giver.recipient_id).maybeSingle();
-  await supabase.from("draw_participants").update({revealed_at:new Date().toISOString()}).eq("reveal_token_hash",await sha(token));
+  const {error:revealUpdateError}=await supabase.from("draw_participants").update({revealed_at:new Date().toISOString()}).eq("reveal_token_hash",await sha(token));
+  if(revealUpdateError)throw revealUpdateError;
   return json({giver:giver.display_name,recipient:recipient.display_name,event:draw,wishlist:wishlist?.items||null},200,headers);
  }catch(e){console.error(e);return json({error:"Could not load this reveal."},500,headers);}
 });
