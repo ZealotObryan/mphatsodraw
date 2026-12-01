@@ -49,12 +49,8 @@ Deno.serve(async(req)=>{
   const tokens=names.map(()=>token()),hashes=await Promise.all(tokens.map(sha));
   const wishlistTokens=names.map(()=>token()),wishlistHashes=await Promise.all(wishlistTokens.map(sha));
   const event={title:String(body.event||"Secret Santa").slice(0,120),budget,currency:String(body.currency||"MWK").slice(0,3),draw_date:date,message:String(body.message||"").slice(0,1000)};
-  const {data,error}=await supabase.rpc("create_private_draw",{p_event:event,p_names:names,p_token_hashes:hashes,p_assignment:assignment});
+  const {data,error}=await supabase.rpc("create_private_draw_with_wishlists",{p_event:event,p_names:names,p_token_hashes:hashes,p_wishlist_hashes:wishlistHashes,p_assignment:assignment});
   if(error)throw error;
-  const participantIds=data.participant_ids as string[];
-  const wishlistRows=participantIds.map((participant_id:string,i:number)=>({participant_id,edit_token_hash:wishlistHashes[i]}));
-  const {error:wishlistError}=await supabase.from("participant_wishlists").insert(wishlistRows);
-  if(wishlistError)throw wishlistError;
   const base=Deno.env.get("PUBLIC_APP_URL")||"https://mphatsodraw-git.vercel.app";
   return json({drawId:data.draw_id,event,revealLinks:names.map((name:string,i:number)=>({name,url:base+"/#reveal="+tokens[i],wishlistUrl:base+"/#wishlist="+wishlistTokens[i]}))},200,headers);
  }catch(e){console.error(e);return json({error:"Draw could not be created. Please retry."},500,headers);}
