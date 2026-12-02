@@ -1,7 +1,9 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
-const cors = (origin: string | null) => {
-  const allowed = new Set(["https://mphatsodraw-git.vercel.app","http://localhost:3000","http://127.0.0.1:5500"]);
-  const safe = origin && allowed.has(origin) ? origin : "https://mphatsodraw-git.vercel.app";
+const cors=(origin:string|null)=>{
+  const allowed=new Set(["https://mphatsodraw-git.vercel.app","http://localhost:3000","http://127.0.0.1:5500"]);
+  let safe="https://mphatsodraw-git.vercel.app";
+  if(origin&&allowed.has(origin))safe=origin;
+  else if(origin){try{const u=new URL(origin);if(u.protocol==="https:"&&u.hostname.startsWith("mphatsodraw-")&&u.hostname.endsWith("-obriensibande-7013.vercel.app"))safe=origin;}catch{}}
   return {"Access-Control-Allow-Origin":safe,"Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin"};
 };
 const json=(body:unknown,status=200,headers:Record<string,string>={})=>new Response(JSON.stringify(body),{status,headers:{...headers,"Content-Type":"application/json"}});
@@ -49,9 +51,33 @@ Deno.serve(async(req)=>{
   const tokens=names.map(()=>token()),hashes=await Promise.all(tokens.map(sha));
   const wishlistTokens=names.map(()=>token()),wishlistHashes=await Promise.all(wishlistTokens.map(sha));
   const event={title:String(body.event||"Secret Santa").slice(0,120),budget,currency:String(body.currency||"MWK").slice(0,3),draw_date:date,message:String(body.message||"").slice(0,1000)};
+  let base=Deno.env.get("PUBLIC_APP_URL")||"https://mphatsodraw-git.vercel.app";
+  if(typeof body.appUrl==="string"){
+    try{
+      const requested=new URL(body.appUrl);
+      const host=requested.hostname;
+      const isProduction=host==="mphatsodraw-git.vercel.app";
+      const isProjectPreview=host.startsWith("mphatsodraw-")&&host.endsWith("-obriensibande-7013.vercel.app");
+      const isLocal=host==="localhost"||host==="127.0.0.1";
+      if((requested.protocol==="https:"&&(isProduction||isProjectPreview))||(requested.protocol==="http:"&&isLocal))base=requested.origin;
+    }catch{}
+  }
+  if(body.participationMode==="group"){
+    const pin=String(body.groupPin||"");
+    if(!/^[0-9]{6}$/.test(pin))return json({error:"Set a 6-digit group access code."},400,headers);
+    const joinToken=token(),organizerToken=token();
+    const {data,error}=await supabase.rpc("create_private_group_draw_with_wishlists",{
+      p_event:event,p_names:names,p_token_hashes:hashes,p_wishlist_hashes:wishlistHashes,p_assignment:assignment,
+      p_group_link_token_hash:await sha(joinToken),p_organizer_token_hash:await sha(organizerToken),p_group_pin_hash:await sha(pin)
+    });
+    if(error)throw error;
+    return json({drawId:data.draw_id,event,participationMode:"group",
+      groupLink:base+"/#group="+joinToken,
+      organizerLink:base+"/#group-owner="+joinToken+"."+organizerToken,
+      groupPin:pin,totalParticipants:names.length},200,headers);
+  }
   const {data,error}=await supabase.rpc("create_private_draw_with_wishlists",{p_event:event,p_names:names,p_token_hashes:hashes,p_wishlist_hashes:wishlistHashes,p_assignment:assignment});
   if(error)throw error;
-  const base=Deno.env.get("PUBLIC_APP_URL")||"https://mphatsodraw-git.vercel.app";
   return json({drawId:data.draw_id,event,revealLinks:names.map((name:string,i:number)=>({name,url:base+"/#reveal="+tokens[i],wishlistUrl:base+"/#wishlist="+wishlistTokens[i]}))},200,headers);
  }catch(e){console.error(e);return json({error:"Draw could not be created. Please retry."},500,headers);}
 });
