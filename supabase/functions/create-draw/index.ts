@@ -49,9 +49,23 @@ Deno.serve(async(req)=>{
   const tokens=names.map(()=>token()),hashes=await Promise.all(tokens.map(sha));
   const wishlistTokens=names.map(()=>token()),wishlistHashes=await Promise.all(wishlistTokens.map(sha));
   const event={title:String(body.event||"Secret Santa").slice(0,120),budget,currency:String(body.currency||"MWK").slice(0,3),draw_date:date,message:String(body.message||"").slice(0,1000)};
+  const base=Deno.env.get("PUBLIC_APP_URL")||"https://mphatsodraw-git.vercel.app";
+  if(body.participationMode==="group"){
+    const pin=String(body.groupPin||"");
+    if(!/^[0-9]{6}$/.test(pin))return json({error:"Set a 6-digit group access code."},400,headers);
+    const joinToken=token(),organizerToken=token();
+    const {data,error}=await supabase.rpc("create_private_group_draw_with_wishlists",{
+      p_event:event,p_names:names,p_token_hashes:hashes,p_wishlist_hashes:wishlistHashes,p_assignment:assignment,
+      p_group_link_token_hash:await sha(joinToken),p_organizer_token_hash:await sha(organizerToken),p_group_pin_hash:await sha(pin)
+    });
+    if(error)throw error;
+    return json({drawId:data.draw_id,event,participationMode:"group",
+      groupLink:base+"/#group="+joinToken,
+      organizerLink:base+"/#group-owner="+joinToken+"."+organizerToken,
+      groupPin:pin,totalParticipants:names.length},200,headers);
+  }
   const {data,error}=await supabase.rpc("create_private_draw_with_wishlists",{p_event:event,p_names:names,p_token_hashes:hashes,p_wishlist_hashes:wishlistHashes,p_assignment:assignment});
   if(error)throw error;
-  const base=Deno.env.get("PUBLIC_APP_URL")||"https://mphatsodraw-git.vercel.app";
   return json({drawId:data.draw_id,event,revealLinks:names.map((name:string,i:number)=>({name,url:base+"/#reveal="+tokens[i],wishlistUrl:base+"/#wishlist="+wishlistTokens[i]}))},200,headers);
  }catch(e){console.error(e);return json({error:"Draw could not be created. Please retry."},500,headers);}
 });
