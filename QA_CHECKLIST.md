@@ -62,3 +62,24 @@ Use test-only participant names and a clearly identifiable event title. Do not u
 ## Launch gate
 
 Database-level tests and static production checks do not replace live HTTP/browser testing. Do not mark the application fully launch-ready until the outstanding acceptance checks pass.
+
+
+## Phase 4 — Universal group participation
+
+- [ ] Create a draw in individual-link mode and confirm existing reveal and wishlist links still work.
+- [ ] Create a draw in universal group mode with a 6-digit access code.
+- [ ] Confirm only one universal join link is generated for participants.
+- [ ] Confirm the organiser receives a separate private progress link.
+- [ ] Open the join link on multiple devices and verify the available-name list and claimed count.
+- [ ] Claim a participant name and confirm the name disappears from the available list.
+- [ ] Race two requests for the same participant; confirm only one claim succeeds.
+- [ ] Confirm an incorrect group access code is rejected.
+- [ ] Confirm each successful claim receives only that participant's private reveal and wishlist links.
+- [ ] Confirm reveal links show only the assigned recipient and recipient wishlist.
+- [ ] Confirm the organiser dashboard shows participation progress but never assignments.
+- [ ] Confirm expired group links and organiser links are rejected.
+- [ ] Test 3, 10, 50 and 120 participant groups on mobile and desktop.
+- [ ] Verify WhatsApp sharing for the universal link and group access code.
+- [ ] Verify a fully claimed group shows a clear completion state.
+- [ ] Confirm the individual-link flow and existing exclusions still pass regression testing.
+
