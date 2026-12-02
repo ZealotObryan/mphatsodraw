@@ -5,7 +5,7 @@ const cors=(origin:string|null)=>{
   if(origin&&allowed.has(origin))safe=origin;
   else if(origin){try{const u=new URL(origin);if(u.protocol==="https:"&&u.hostname.startsWith("mphatsodraw-")&&u.hostname.endsWith("-obriensibande-7013.vercel.app"))safe=origin;}catch{}}
   return {"Access-Control-Allow-Origin":safe,"Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin"};
-};};
+};
 const json=(body:unknown,status=200,headers:Record<string,string>={})=>new Response(JSON.stringify(body),{status,headers:{...headers,"Content-Type":"application/json"}});
 const sha=async(value:string)=>{const d=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));return Array.from(new Uint8Array(d),b=>b.toString(16).padStart(2,"0")).join("");};
 const token=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("");
