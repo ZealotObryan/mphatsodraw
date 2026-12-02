@@ -51,7 +51,17 @@ Deno.serve(async(req)=>{
   const tokens=names.map(()=>token()),hashes=await Promise.all(tokens.map(sha));
   const wishlistTokens=names.map(()=>token()),wishlistHashes=await Promise.all(wishlistTokens.map(sha));
   const event={title:String(body.event||"Secret Santa").slice(0,120),budget,currency:String(body.currency||"MWK").slice(0,3),draw_date:date,message:String(body.message||"").slice(0,1000)};
-  const base=Deno.env.get("PUBLIC_APP_URL")||"https://mphatsodraw-git.vercel.app";
+  let base=Deno.env.get("PUBLIC_APP_URL")||"https://mphatsodraw-git.vercel.app";
+  if(typeof body.appUrl==="string"){
+    try{
+      const requested=new URL(body.appUrl);
+      const host=requested.hostname;
+      const isProduction=host==="mphatsodraw-git.vercel.app";
+      const isProjectPreview=host.startsWith("mphatsodraw-")&&host.endsWith("-obriensibande-7013.vercel.app");
+      const isLocal=host==="localhost"||host==="127.0.0.1";
+      if((requested.protocol==="https:"&&(isProduction||isProjectPreview))||(requested.protocol==="http:"&&isLocal))base=requested.origin;
+    }catch{}
+  }
   if(body.participationMode==="group"){
     const pin=String(body.groupPin||"");
     if(!/^[0-9]{6}$/.test(pin))return json({error:"Set a 6-digit group access code."},400,headers);
