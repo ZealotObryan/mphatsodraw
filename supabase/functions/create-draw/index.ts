@@ -1,7 +1,9 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
-const cors = (origin: string | null) => {
-  const allowed = new Set(["https://mphatsodraw-git.vercel.app","http://localhost:3000","http://127.0.0.1:5500"]);
-  const safe = origin && allowed.has(origin) ? origin : "https://mphatsodraw-git.vercel.app";
+const cors=(origin:string|null)=>{
+  const allowed=new Set(["https://mphatsodraw-git.vercel.app","http://localhost:3000","http://127.0.0.1:5500"]);
+  let safe="https://mphatsodraw-git.vercel.app";
+  if(origin&&allowed.has(origin))safe=origin;
+  else if(origin){try{const u=new URL(origin);if(u.protocol==="https:"&&u.hostname.startsWith("mphatsodraw-")&&u.hostname.endsWith("-obriensibande-7013.vercel.app"))safe=origin;}catch{}}
   return {"Access-Control-Allow-Origin":safe,"Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"POST, OPTIONS","Vary":"Origin"};
 };
 const json=(body:unknown,status=200,headers:Record<string,string>={})=>new Response(JSON.stringify(body),{status,headers:{...headers,"Content-Type":"application/json"}});
