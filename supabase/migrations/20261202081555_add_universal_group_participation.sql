@@ -20,6 +20,8 @@ create unique index if not exists draws_organizer_token_hash_uidx
 alter table public.draw_participants
   add column if not exists claimed_at timestamptz;
 
+create unique index if not exists draw_participants_draw_id_id_uidx on public.draw_participants(draw_id,id);
+
 create table if not exists private.group_join_links(
   draw_id uuid primary key references public.draws(id) on delete cascade,
   join_token_hash text not null unique check(join_token_hash ~ '^[a-f0-9]{64}$'),
